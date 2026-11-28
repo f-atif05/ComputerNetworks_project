@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# Frontend (Phase 2)
+node_modules/
+
+# Editors
+.vscode/
+.idea/
