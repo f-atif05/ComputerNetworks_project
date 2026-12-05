@@ -227,3 +227,5 @@ node_modules/
 # Editors
 .vscode/
 .idea/
+cookies.txt
+login.json
