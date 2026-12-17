@@ -229,3 +229,12 @@ node_modules/
 .idea/
 cookies.txt
 login.json
+# Silent Box temporary files and secrets
+.env.*
+!.env.example
+pytest_output.txt
+user.txt
+a.txt
+jar.txt
+*.pem
+*.key

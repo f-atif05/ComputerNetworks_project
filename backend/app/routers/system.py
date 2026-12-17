@@ -24,14 +24,22 @@ def health(db: Session = Depends(get_db)):
     return ok({"hostname": socket.gethostname(), "ip": SERVER_IP, "database": database})
 
 
+
 @router.get("/whoami")
 def whoami(request: Request):
     ip = client_ip(request)
+    real_ip = request.headers.get("x-real-ip")
+    xff = request.headers.get("x-forwarded-for")
+
+    print(f"whoami: client={ip} x-real-ip={real_ip} x-forwarded-for={xff}", flush=True)
+
     return ok(
         {
             "client_ip": ip,
             "server_ip": SERVER_IP,
-            "origin": classify(ip, SERVER_IP).lower(),  # local | remote
-            "complaint_tag": complaint_origin(ip, SERVER_IP),  # campus | outside
+            "origin": classify(ip, SERVER_IP).lower(),
+            "complaint_tag": complaint_origin(ip, SERVER_IP),
+            "x_real_ip": real_ip,
+            "x_forwarded_for": xff,
         }
     )
