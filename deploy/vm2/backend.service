@@ -1,0 +1,23 @@
+[Unit]
+Description=Silent Box API (gunicorn + uvicorn workers)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=silentbox
+Group=silentbox
+WorkingDirectory=/opt/silentbox/backend
+EnvironmentFile=/opt/silentbox/backend/.env
+ExecStart=/opt/silentbox/venv/bin/gunicorn \
+    -k uvicorn.workers.UvicornWorker \
+    --workers 2 \
+    --bind 192.168.46.20:8000 \
+    --access-logfile - \
+    --error-logfile - \
+    app.main:app
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

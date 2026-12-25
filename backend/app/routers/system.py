@@ -1,4 +1,5 @@
 """Health + whoami (the 'same idea inside the backend' part)."""
+import logging
 import socket
 
 from fastapi import APIRouter, Depends, Request
@@ -10,6 +11,7 @@ from app.deps import client_ip, get_db
 from app.origin import classify, complaint_origin
 from app.schemas import ok
 
+log = logging.getLogger("silentbox")
 router = APIRouter(tags=["system"])
 
 
@@ -24,22 +26,25 @@ def health(db: Session = Depends(get_db)):
     return ok({"hostname": socket.gethostname(), "ip": SERVER_IP, "database": database})
 
 
-
 @router.get("/whoami")
 def whoami(request: Request):
-    ip = client_ip(request)
-    real_ip = request.headers.get("x-real-ip")
-    xff = request.headers.get("x-forwarded-for")
-
-    print(f"whoami: client={ip} x-real-ip={real_ip} x-forwarded-for={xff}", flush=True)
-
+    ip = client_ip(request)  # TCP peer: Nginx on VM1, not the laptop
+    x_real_ip = request.headers.get("x-real-ip")
+    x_forwarded_for = request.headers.get("x-forwarded-for")
+    log.info(
+        "whoami client_host=%s x-real-ip=%s x-forwarded-for=%s",
+        ip,
+        x_real_ip,
+        x_forwarded_for,
+    )
     return ok(
         {
             "client_ip": ip,
+            "client_host": ip,
+            "x_real_ip": x_real_ip,
+            "x_forwarded_for": x_forwarded_for,
             "server_ip": SERVER_IP,
-            "origin": classify(ip, SERVER_IP).lower(),
-            "complaint_tag": complaint_origin(ip, SERVER_IP),
-            "x_real_ip": real_ip,
-            "x_forwarded_for": xff,
+            "origin": classify(ip, SERVER_IP).lower(),  # local | remote
+            "complaint_tag": complaint_origin(ip, SERVER_IP),  # campus | outside
         }
     )

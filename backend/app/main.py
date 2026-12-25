@@ -1,5 +1,6 @@
 """FastAPI app: routers, one consistent JSON format, 422 -> 400 handler."""
 import logging
+import sys
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -13,6 +14,12 @@ from app.routers import admin, auth, complaints, department, system
 from app.routing import seed_departments
 from app.security import purge_expired
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    stream=sys.stdout,
+    force=True,
+)
 log = logging.getLogger("silentbox")
 
 

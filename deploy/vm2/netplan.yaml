@@ -1,0 +1,16 @@
+# VM2 host-only NIC only. No gateway. NAT NIC stays on DHCP for apt.
+#
+# Find the interface: ip -br link && ip -br addr
+# Replace enp0s8 if yours is different, then:
+#   sudo cp deploy/vm2/netplan.yaml /etc/netplan/99-lab-hostonly.yaml
+#   sudo chmod 600 /etc/netplan/99-lab-hostonly.yaml
+#   sudo netplan apply
+
+network:
+  version: 2
+  ethernets:
+    enp0s8:
+      dhcp4: false
+      dhcp6: false
+      addresses:
+        - 192.168.46.20/24

@@ -1,0 +1,21 @@
+# VM1 host-only NIC only. Do NOT put a gateway here (lab network has none).
+# Leave the NAT NIC (often enp0s3 / ens33) on DHCP so apt still works.
+#
+# Find the right interface:
+#   ip -br link
+#   ip -br addr
+# VirtualBox: NAT is usually enp0s3 (10.0.2.x). Host-only is usually enp0s8.
+# VMware:     NAT is often ens33. Host-only is often ens38.
+# Replace enp0s8 below, then:
+#   sudo cp deploy/vm1/netplan.yaml /etc/netplan/99-lab-hostonly.yaml
+#   sudo chmod 600 /etc/netplan/99-lab-hostonly.yaml
+#   sudo netplan apply
+
+network:
+  version: 2
+  ethernets:
+    enp0s8:
+      dhcp4: false
+      dhcp6: false
+      addresses:
+        - 192.168.46.10/24
